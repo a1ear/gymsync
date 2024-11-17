@@ -40,7 +40,7 @@ class _CoachTemplateState extends State<CoachTemplate> {
 
     try {
       final response = await http.get(
-        Uri.parse('https://joshantmagbanua.helioho.st/script/get_assigned_users.php?coach_id=$loggedInCoachId'),
+        Uri.parse('https://gymsync.helioho.st/script/get_assigned_users.php?coach_id=$loggedInCoachId'),
       );
 
       if (response.statusCode == 200) {
