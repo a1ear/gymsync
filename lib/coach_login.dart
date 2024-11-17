@@ -3,11 +3,10 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'coach_register.dart'; // Import the CoachRegister screen
 import 'coach_home.dart'; // Import the CoachHome screen
-import 'script/coach.dart'; // Import the Coach class
 import 'package:shared_preferences/shared_preferences.dart'; // Import SharedPreferences
 
 class CoachLogin extends StatefulWidget {
-  const CoachLogin({Key? key}) : super(key: key);
+  const CoachLogin({super.key});
 
   @override
   _CoachLoginState createState() => _CoachLoginState();
@@ -247,6 +246,32 @@ class _CoachLoginState extends State<CoachLogin> {
           ],
         ),
       ),
+    );
+  }
+}
+class Coach {
+  final String username;
+  final int coachId;
+  final String birthday;
+  final String sex;
+  final String specialty;
+
+  Coach({
+    required this.username,
+    required this.coachId,
+    required this.birthday,
+    required this.sex,
+    required this.specialty,
+  });
+
+  // You can add a factory constructor to create a Coach object from a JSON object.
+  factory Coach.fromJson(Map<String, dynamic> json) {
+    return Coach(
+      username: json['username'],
+      coachId: json['coach_id'],
+      birthday: json['birthday'],
+      sex: json['sex'],
+      specialty: json['specialty'],
     );
   }
 }
