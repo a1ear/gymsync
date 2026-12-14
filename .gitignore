@@ -53,3 +53,7 @@ supabase/.branches/
 
 # Claude Code per-machine settings
 .claude/settings.local.json
+
+# Flutter build-time config (copy config/local.example.json)
+config/*.json
+!config/*.example.json

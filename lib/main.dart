@@ -1,48 +1,66 @@
 import 'package:flutter/material.dart';
-import 'mainscreen.dart'; // Main screen
-import 'coach_login.dart'; // Import your login page
-import 'coach_profile.dart'; // Import your coach profile page
-import 'package:awesome_notifications/awesome_notifications.dart'; // Import awesome notifications
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'screens/auth_gate.dart';
+import 'theme.dart';
 
-void main() {
-  AwesomeNotifications().initialize(
-    'resource://drawable/res_app_icon',  // App icon (You can update this to your own app icon)
-    [
-      NotificationChannel(
-        channelKey: 'basic_channel',
-        channelName: 'Basic notifications',
-        channelDescription: 'Notification channel for basic notifications',
-        defaultColor: Color(0xFF9D50DD),
-        ledColor: Colors.white,
-      ),
-    ],
-  );
-  runApp(MyApp());
+// Supplied at build time, never committed:
+//   flutter run --dart-define-from-file=config/local.json
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (_supabaseUrl.isEmpty || _supabaseKey.isEmpty) {
+    runApp(const _MissingConfig());
+    return;
+  }
+  await Supabase.initialize(url: _supabaseUrl, publishableKey: _supabaseKey);
+  // AuthGate swaps the home screen; this clears anything pushed on top of it.
+  Supabase.instance.client.auth.onAuthStateChange.listen((s) {
+    if (s.event == AuthChangeEvent.signedOut) {
+      _navigator.currentState?.popUntil((r) => r.isFirst);
+    }
+  });
+  runApp(const GymSyncApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-  
+final _navigator = GlobalKey<NavigatorState>();
+
+class GymSyncApp extends StatelessWidget {
+  const GymSyncApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false, // Hides the debug banner
+      navigatorKey: _navigator,
+      debugShowCheckedModeBanner: false,
       title: 'GymSync',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 99, 57, 171)),
-        useMaterial3: true,
+      theme: buildTheme(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+class _MissingConfig extends StatelessWidget {
+  const _MissingConfig();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'GymSync is missing its Supabase settings.\n\n'
+              'Copy config/local.example.json to config/local.json, fill it in, then run:\n'
+              'flutter run --dart-define-from-file=config/local.json',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
       ),
-      home: const MainScreen(), // Set MainScreen as the home screen
-      routes: {
-        '/login': (context) => const CoachLogin(), // Define the login route
-        '/coachProfile': (context) =>  CoachProfile(), // Define the coach profile route
-        // Add other routes here as needed
-      },
-      onUnknownRoute: (settings) {
-        return MaterialPageRoute(builder: (context) => const MainScreen()); // Optional fallback route
-      },
     );
   }
 }
